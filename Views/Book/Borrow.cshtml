@@ -1,0 +1,103 @@
+@model Biblioteca.Models.Book
+
+@{
+    ViewData["Title"] = "Confirmar Empréstimo - " + Model.Title;
+}
+
+<div class="library-container animate-fade-in mb-5">
+    <div class="mb-4">
+        <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-back d-inline-flex align-items-center gap-2 mb-3">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-left" viewBox="0 0 16 16">
+                <path fill-rule="evenodd" d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8z"/>
+            </svg>
+            Voltar para Detalhes
+        </a>
+        <h1 class="display-6 fw-bold text-gradient">Confirmação de Empréstimo</h1>
+        <p class="text-muted">Por favor, insira as credenciais de sua matrícula para prosseguir com o empréstimo deste livro.</p>
+    </div>
+
+    <!-- Alert error credentials -->
+    @if (ViewBag.ErrorMessage != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show rounded-3 border-0 shadow-sm mb-4 d-flex align-items-center" role="alert">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-exclamation-triangle-fill me-2" viewBox="0 0 16 16">
+                <path d="M8.982 1.566a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767L8.982 1.566zM8 5c.535 0 .954.462.9.995l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 5.995A.905.905 0 0 1 8 5zm.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/>
+            </svg>
+            <div>
+                @ViewBag.ErrorMessage
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="row g-4">
+        <!-- Credentials Form Column -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-glass h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <h3 class="fw-bold text-dark mb-4">Credenciais do Aluno</h3>
+                    <form asp-action="Borrow" asp-route-id="@Model.Id" method="post" id="borrowForm">
+                        <div class="mb-4">
+                            <label for="matriculaInput" class="form-label fw-semibold text-dark">Número de Matrícula</label>
+                            <input type="text" name="matricula" id="matriculaInput" required class="form-control form-premium-input" placeholder="Ex: 123456" autocomplete="username" />
+                            <div class="form-text text-muted fs-8">Mocado para testes: 123456</div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="senhaInput" class="form-label fw-semibold text-dark">Senha de Acesso</label>
+                            <input type="password" name="senha" id="senhaInput" required class="form-control form-premium-input" placeholder="Digite sua senha" autocomplete="current-password" />
+                            <div class="form-text text-muted fs-8">Mocado para testes: senha</div>
+                        </div>
+
+                        <div class="alert alert-info border-0 rounded-3 fs-7 py-2-5 mb-4 shadow-sm">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-info-circle me-1" viewBox="0 0 16 16">
+                                <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/>
+                                <path d="m8.93 6.588-2.29.287-.082.38.45.083c.294.07.352.176.288.469l-.738 3.468c-.194.897.105 1.319.808 1.319.545 0 1.178-.252 1.465-.598l.088-.416c-.2.176-.492.246-.686.246-.275 0-.375-.193-.304-.533L8.93 6.588z"/>
+                            </svg>
+                            O prazo para devolução desta obra é de <strong>2 semanas (14 dias)</strong>.
+                        </div>
+                    </form>
+                </div>
+
+                <div class="d-flex gap-3 justify-content-end mt-4">
+                    <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary rounded-pill px-4">Cancelar</a>
+                    <button type="submit" form="borrowForm" class="btn btn-premium rounded-pill px-5">Confirmar Empréstimo</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Book Card Column -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-glass h-100 p-0">
+                <div class="row g-0 h-100">
+                    <div class="col-sm-5 position-relative" style="min-height: 250px;">
+                        <img src="@Model.CoverUrl" class="w-100 h-100 object-fit-cover" alt="Capa de @Model.Title" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1543002588-bfa74002ed7e?auto=format&fit=crop&q=80&w=600';" />
+                        <div class="book-genre-badge position-absolute top-3 start-3">
+                            <span class="badge bg-blur text-white px-2-5 py-1-5 rounded-pill shadow-sm">@Model.Genre</span>
+                        </div>
+                    </div>
+                    <div class="col-sm-7 p-4 p-md-5 d-flex flex-column justify-content-between">
+                        <div>
+                            <h4 class="fw-bold text-dark mb-1">@Model.Title</h4>
+                            <p class="text-muted fs-6 mb-3">por @Model.Author</p>
+                            <p class="text-secondary fs-7 lh-base text-truncate-3">
+                                @Model.Description
+                            </p>
+                        </div>
+                        
+                        <div class="border-top pt-3 mt-3">
+                            <div class="d-flex justify-content-between mb-1">
+                                <span class="text-muted fs-8">Ano de Publicação:</span>
+                                <span class="fw-semibold text-dark fs-8">@Model.Year</span>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <span class="text-muted fs-8">ISBN:</span>
+                                <span class="fw-semibold text-dark fs-8 font-monospace">@Model.ISBN</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

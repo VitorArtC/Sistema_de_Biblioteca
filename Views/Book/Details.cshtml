@@ -1,0 +1,94 @@
+@model Biblioteca.Models.Book
+
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<div class="library-container animate-fade-in mb-5">
+    <div class="mb-4">
+        <a asp-action="Index" class="btn btn-back d-inline-flex align-items-center gap-2 mb-3">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-left" viewBox="0 0 16 16">
+                <path fill-rule="evenodd" d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8z"/>
+            </svg>
+            Voltar para o Acervo
+        </a>
+    </div>
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show rounded-3 border-0 shadow-sm mb-4 d-flex align-items-center" role="alert">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" class="bi bi-exclamation-triangle-fill me-2" viewBox="0 0 16 16">
+                <path d="M8.982 1.566a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767L8.982 1.566zM8 5c.535 0 .954.462.9.995l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 5.995A.905.905 0 0 1 8 5zm.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/>
+            </svg>
+            <div>
+                @TempData["ErrorMessage"]
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="card border-0 shadow-lg rounded-4 overflow-hidden bg-glass p-0">
+        <div class="row g-0">
+            <!-- Book Cover -->
+            <div class="col-md-5 col-lg-4 position-relative detail-cover-wrapper">
+                <img src="@Model.CoverUrl" class="w-100 h-100 object-fit-cover detail-cover-img" alt="Capa de @Model.Title" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1543002588-bfa74002ed7e?auto=format&fit=crop&q=80&w=600';" />
+                <div class="book-genre-badge position-absolute top-3 start-3">
+                    <span class="badge bg-blur text-white px-3 py-2 rounded-pill fs-7 shadow-sm">@Model.Genre</span>
+                </div>
+            </div>
+
+            <!-- Book Metadata -->
+            <div class="col-md-7 col-lg-8 p-4 p-md-5 d-flex flex-column justify-content-between">
+                <div>
+                    <h1 class="display-5 fw-bold text-dark mb-2">@Model.Title</h1>
+                    <p class="fs-4 text-muted mb-4">por <span class="fw-semibold text-gradient">@Model.Author</span></p>
+
+                    <!-- Technical specifications badges -->
+                    <div class="d-flex flex-wrap gap-2 mb-4">
+                        <div class="tech-badge d-flex align-items-center gap-2 px-3 py-2 rounded-3 bg-light">
+                            <span class="text-muted fs-8 text-uppercase">Ano</span>
+                            <span class="fw-bold text-dark">@Model.Year</span>
+                        </div>
+                        <div class="tech-badge d-flex align-items-center gap-2 px-3 py-2 rounded-3 bg-light">
+                            <span class="text-muted fs-8 text-uppercase">ISBN</span>
+                            <span class="fw-bold text-dark font-monospace">@Model.ISBN</span>
+                        </div>
+                        <div class="tech-badge d-flex align-items-center gap-2 px-3 py-2 rounded-3 bg-light">
+                            <span class="text-muted fs-8 text-uppercase">Gênero</span>
+                            <span class="fw-bold text-dark">@Model.Genre</span>
+                        </div>
+                    </div>
+
+                    <hr class="opacity-10 my-4" />
+
+                    <h4 class="fw-bold text-dark mb-3">Sinopse</h4>
+                    <p class="text-secondary lh-lg fs-6 mb-5">
+                        @Model.Description
+                    </p>
+                </div>
+
+                <div class="d-flex flex-wrap gap-3 justify-content-md-start justify-content-between align-items-center">
+                    <a asp-action="Index" class="btn btn-outline-secondary rounded-pill px-4">
+                        Voltar
+                    </a>
+                    @if (!Model.IsBorrowed)
+                    {
+                        <a asp-action="Borrow" asp-route-id="@Model.Id" class="btn btn-premium rounded-pill px-4 py-2 d-inline-flex align-items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" class="bi bi-box-arrow-down" viewBox="0 0 16 16">
+                                <path fill-rule="evenodd" d="M3.5 10a.5.5 0 0 1-.5-.5v-8a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 .5.5v8a.5.5 0 0 1-.5.5h-2a.5.5 0 0 0 0 1h2A1.5 1.5 0 0 0 14 9.5v-8A1.5 1.5 0 0 0 12.5 0h-9A1.5 1.5 0 0 0 2 1.5v8A1.5 1.5 0 0 0 3.5 11h2a.5.5 0 0 0 0-1h-2z"/>
+                                <path fill-rule="evenodd" d="M7.646 15.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 14.293V5.5a.5.5 0 0 0-1 0v8.793l-2.146-2.147a.5.5 0 0 0-.708.708l3 3z"/>
+                            </svg>
+                            Pegar Emprestado
+                        </a>
+                    }
+
+                    else
+                    {
+                        <span class="badge bg-danger px-3 py-2 rounded-pill fs-7">Indisponível (Emprestado)</span>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
