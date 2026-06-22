@@ -1,0 +1,25 @@
+@{
+    ViewData["Title"] = "Acesso Negado";
+}
+
+<div class="container py-5 d-flex justify-content-center align-items-center animate-fade-in" style="min-height: 70vh;">
+    <div class="text-center p-5 rounded-4 shadow-sm bg-glass border border-danger border-opacity-25" style="max-width: 550px;">
+        <div class="text-danger mb-4">
+            <svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" fill="currentColor" class="bi bi-shield-slash-fill" viewBox="0 0 16 16">
+                <path fill-rule="evenodd" d="M1.093 3.093c-.496.265-.24.898.242.898H2v7.28c0 3.738 2.585 6.643 4.73 7.863a.5.5 0 0 0 .466 0c1.233-.7 2.454-1.927 3.32-3.32l-9.423-9.423zm10.638 7.81 1.092 1.092c.628-1.242 1.177-2.738 1.177-4.715V3.99c0-.28-.152-.54-.394-.68a7.1 7.1 0 0 0-3.447-1.058L8 1.25l-.419.141-5.74 5.74 9.89 9.89z"/>
+            </svg>
+        </div>
+        <h2 class="fw-bold text-dark mb-3">Acesso Negado</h2>
+        <p class="fs-5 text-muted mb-4">
+            Desculpe, a sua conta atual não possui privilégios de **Administrador** para visualizar ou modificar este recurso.
+        </p>
+        <div class="d-flex gap-3 justify-content-center">
+            <a asp-controller="Book" asp-action="Index" class="btn btn-premium rounded-pill px-4">
+                Voltar ao Catálogo
+            </a>
+            <a asp-controller="Account" asp-action="Login" class="btn btn-outline-secondary rounded-pill px-4">
+                Entrar com Outra Conta
+            </a>
+        </div>
+    </div>
+</div>

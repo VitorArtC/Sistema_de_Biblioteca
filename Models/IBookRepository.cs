@@ -11,5 +11,7 @@ public interface IBookRepository
     void BorrowBook(int id);
     void ReturnBook(int id);
     IEnumerable<Book> GetBorrowed();
+    void Update(Book book);
+    void Delete(int id);
 }
 

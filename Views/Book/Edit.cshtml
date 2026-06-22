@@ -1,0 +1,130 @@
+@model Biblioteca.Models.Book
+
+@{
+    ViewData["Title"] = "Editar Livro - " + Model.Title;
+}
+
+<div class="library-container animate-fade-in mb-5">
+    <div class="mb-4">
+        <a asp-action="Index" class="btn btn-back d-inline-flex align-items-center gap-2 mb-3">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-left" viewBox="0 0 16 16">
+                <path fill-rule="evenodd" d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8z"/>
+            </svg>
+            Voltar para o Acervo
+        </a>
+        <h1 class="display-6 fw-bold text-gradient">Editar Livro</h1>
+        <p class="text-muted">Atualize as informações da obra abaixo.</p>
+    </div>
+
+    <div class="row g-4">
+        <!-- Form Column -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-glass">
+                <form asp-action="Edit" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-4"></div>
+                    <input type="hidden" asp-for="Id" />
+                    <input type="hidden" asp-for="IsBorrowed" />
+                    <input type="hidden" asp-for="BorrowedDate" />
+                    <input type="hidden" asp-for="DueDate" />
+
+                    <div class="row g-3">
+                        <!-- Title -->
+                        <div class="col-12">
+                            <label asp-for="Title" class="form-label fw-semibold text-dark"></label>
+                            <input asp-for="Title" class="form-control form-premium-input" placeholder="Ex: Dom Casmurro" />
+                            <span asp-validation-for="Title" class="text-danger fs-7"></span>
+                        </div>
+
+                        <!-- Author -->
+                        <div class="col-md-6">
+                            <label asp-for="Author" class="form-label fw-semibold text-dark"></label>
+                            <input asp-for="Author" class="form-control form-premium-input" placeholder="Ex: Machado de Assis" />
+                            <span asp-validation-for="Author" class="text-danger fs-7"></span>
+                        </div>
+
+                        <!-- Genre -->
+                        <div class="col-md-6">
+                            <label asp-for="Genre" class="form-label fw-semibold text-dark"></label>
+                            <input asp-for="Genre" class="form-control form-premium-input" placeholder="Ex: Romance Clássico, Ficção, Suspense" />
+                            <span asp-validation-for="Genre" class="text-danger fs-7"></span>
+                        </div>
+
+                        <!-- Year -->
+                        <div class="col-md-6">
+                            <label asp-for="Year" class="form-label fw-semibold text-dark"></label>
+                            <input asp-for="Year" type="number" class="form-control form-premium-input" placeholder="Ex: 1899" />
+                            <span asp-validation-for="Year" class="text-danger fs-7"></span>
+                        </div>
+
+                        <!-- ISBN -->
+                        <div class="col-md-6">
+                            <label asp-for="ISBN" class="form-label fw-semibold text-dark"></label>
+                            <input asp-for="ISBN" class="form-control form-premium-input" placeholder="Ex: 9788508151516" />
+                            <span asp-validation-for="ISBN" class="text-danger fs-7"></span>
+                        </div>
+
+                        <!-- CoverUrl -->
+                        <div class="col-12">
+                            <label asp-for="CoverUrl" class="form-label fw-semibold text-dark"></label>
+                            <input asp-for="CoverUrl" id="coverUrlInput" class="form-control form-premium-input" placeholder="Ex: https://images.unsplash.com/... (ou deixe em branco para imagem padrão)" />
+                            <span asp-validation-for="CoverUrl" class="text-danger fs-7"></span>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="col-12 mb-2">
+                            <label asp-for="Description" class="form-label fw-semibold text-dark"></label>
+                            <textarea asp-for="Description" class="form-control form-premium-input" rows="5" placeholder="Digite uma breve sinopse ou descrição do livro..."></textarea>
+                            <span asp-validation-for="Description" class="text-danger fs-7"></span>
+                        </div>
+
+                        <!-- Submit Buttons -->
+                        <div class="col-12 mt-4 d-flex gap-3 justify-content-end">
+                            <a asp-action="Index" class="btn btn-outline-secondary rounded-pill px-4">Cancelar</a>
+                            <button type="submit" class="btn btn-premium rounded-pill px-5">Salvar Alterações</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Live Preview Column -->
+        <div class="col-lg-4 d-none d-lg-block">
+            <div class="sticky-top-preview">
+                <div class="card border-0 shadow-sm rounded-4 overflow-hidden preview-card bg-glass text-center p-4">
+                    <h5 class="fw-bold text-dark mb-3">Pré-visualização da Capa</h5>
+                    <div class="preview-img-container mb-3 shadow rounded-3 overflow-hidden bg-light d-flex align-items-center justify-content-center">
+                        <img id="coverPreview" src="@(string.IsNullOrWhiteSpace(Model.CoverUrl) ? "https://images.unsplash.com/photo-1543002588-bfa74002ed7e?auto=format&fit=crop&q=80&w=600" : Model.CoverUrl)" class="w-100 h-100 object-fit-cover" alt="Pré-visualização da Capa" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1543002588-bfa74002ed7e?auto=format&fit=crop&q=80&w=600';" />
+                    </div>
+                    <p class="text-muted fs-8 mb-0">Insira uma URL válida de imagem para atualizar a visualização em tempo real.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const input = document.getElementById("coverUrlInput");
+            const preview = document.getElementById("coverPreview");
+            const defaultUrl = "https://images.unsplash.com/photo-1543002588-bfa74002ed7e?auto=format&fit=crop&q=80&w=600";
+
+            if (input && preview) {
+                input.addEventListener("input", function () {
+                    const value = input.value.trim();
+                    if (value) {
+                        preview.src = value;
+                    } else {
+                        preview.src = defaultUrl;
+                    }
+                });
+
+                preview.addEventListener("error", function () {
+                    preview.src = defaultUrl;
+                });
+            }
+        });
+    </script>
+}

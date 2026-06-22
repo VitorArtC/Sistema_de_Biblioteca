@@ -1,8 +1,11 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Biblioteca.Models;
+using System;
 
 namespace Biblioteca.Controllers;
 
+[Authorize]
 public class BookController : Controller
 {
     private readonly IBookRepository _bookRepository;
@@ -13,7 +16,7 @@ public class BookController : Controller
     }
 
     // GET: /Book
-    // GET: /Book?searchString=Machado
+    [AllowAnonymous]
     public IActionResult Index(string searchString)
     {
         ViewData["CurrentFilter"] = searchString;
@@ -22,6 +25,7 @@ public class BookController : Controller
     }
 
     // GET: /Book/Details/5
+    [AllowAnonymous]
     public IActionResult Details(int id)
     {
         var book = _bookRepository.GetById(id);
@@ -33,6 +37,7 @@ public class BookController : Controller
     }
 
     // GET: /Book/Create
+    [Authorize(Roles = "Admin")]
     public IActionResult Create()
     {
         return View();
@@ -41,6 +46,7 @@ public class BookController : Controller
     // POST: /Book/Create
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Admin")]
     public IActionResult Create(Book book)
     {
         if (ModelState.IsValid)
@@ -80,7 +86,7 @@ public class BookController : Controller
     // POST: /Book/Borrow/5
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult Borrow(int id, string matricula, string senha)
+    public IActionResult Borrow(int id, int confirm)
     {
         var book = _bookRepository.GetById(id);
         if (book == null)
@@ -94,18 +100,10 @@ public class BookController : Controller
             return RedirectToAction(nameof(Details), new { id });
         }
 
-        // Validação mocada das credenciais
-        if (matricula != "123456" || senha != "senha")
-        {
-            ViewBag.ErrorMessage = "Matrícula ou senha incorretas! (Dica: use Matrícula '123456' e Senha 'senha')";
-            return View(book);
-        }
-
         _bookRepository.BorrowBook(id);
         TempData["SuccessMessage"] = $"Livro '{book.Title}' pego emprestado com sucesso!";
         return RedirectToAction(nameof(Borrowed));
     }
-
 
     // POST: /Book/Return/5
     [HttpPost]
@@ -128,5 +126,53 @@ public class BookController : Controller
         TempData["SuccessMessage"] = $"Livro '{book.Title}' devolvido com sucesso!";
         return RedirectToAction(nameof(Borrowed));
     }
-}
 
+    // GET: /Book/Edit/5
+    [Authorize(Roles = "Admin")]
+    public IActionResult Edit(int id)
+    {
+        var book = _bookRepository.GetById(id);
+        if (book == null)
+        {
+            return NotFound();
+        }
+        return View(book);
+    }
+
+    // POST: /Book/Edit/5
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Admin")]
+    public IActionResult Edit(int id, Book book)
+    {
+        if (id != book.Id)
+        {
+            return NotFound();
+        }
+
+        if (ModelState.IsValid)
+        {
+            _bookRepository.Update(book);
+            TempData["SuccessMessage"] = "Livro atualizado com sucesso!";
+            return RedirectToAction(nameof(Index));
+        }
+        return View(book);
+    }
+
+    // POST: /Book/Delete/5
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize(Roles = "Admin")]
+    public IActionResult Delete(int id)
+    {
+        var book = _bookRepository.GetById(id);
+        if (book == null)
+        {
+            return NotFound();
+        }
+
+        _bookRepository.Delete(id);
+        TempData["SuccessMessage"] = "Livro excluído com sucesso!";
+        return RedirectToAction(nameof(Index));
+    }
+}
